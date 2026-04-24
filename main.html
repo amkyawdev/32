@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Wedding Invitation</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- GSAP CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+    <!-- Three.js Canvas for Card Opening Animation -->
+    <div id="three-canvas"></div>
+
+    <!-- Card Container -->
+    <div class="card-container">
+        <!-- Page 1: Invitation Details -->
+        <div class="glass-page page-1">
+            <div class="page-content" id="page1-content">
+                <!-- Content will be populated by page-1.js -->
+            </div>
+        </div>
+
+        <!-- Page 2: Additional Info -->
+        <div class="glass-page page-2">
+            <div class="page-content" id="page2-content">
+                <!-- Content will be populated by page-2.js -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="navigation">
+        <button class="nav-btn prev-btn" id="prevBtn" disabled>←</button>
+        <button class="nav-btn next-btn" id="nextBtn">→</button>
+    </div>
+
+    <!-- Three.js Card Opening Script -->
+    <script src="main_three.js"></script>
+    <!-- Page Animation Scripts -->
+    <script src="page-1.js"></script>
+    <script src="page-2.js"></script>
+</body>
+</html>
