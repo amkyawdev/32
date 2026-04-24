@@ -1,6 +1,6 @@
 /**
- * Three.js - Card Opening Animation
- * Creates a 3D card opening effect like a physical invitation card
+ * Three.js - Card Opening Animation for Click-to-Open Design
+ * Creates buttons that open glassmorphism pages with smooth animation
  */
 
 (function() {
@@ -31,105 +31,74 @@
     
     canvasContainer.appendChild(renderer.domElement);
     
-    // Create card (envelope) geometry
-    const cardGroup = new THREE.Group();
+    // Create decorative 3D elements (floating hearts around buttons)
+    const heartGroup = new THREE.Group();
     
-    // Card dimensions
-    const cardWidth = 3.5;
-    const cardHeight = 2.5;
-    const cardDepth = 0.02;
+    // Heart shape
+    function createHeartShape() {
+        const shape = new THREE.Shape();
+        shape.moveTo(0, 0.35);
+        shape.bezierCurveTo(0, 0.35, -0.04, 0, -0.35, 0);
+        shape.bezierCurveTo(-0.55, 0, -0.55, 0.35, -0.55, 0.35);
+        shape.bezierCurveTo(-0.55, 0.55, -0.35, 0.77, 0, 1);
+        shape.bezierCurveTo(0.35, 0.77, 0.55, 0.55, 0.55, 0.35);
+        shape.bezierCurveTo(0.55, 0.35, 0.55, 0, 0.35, 0);
+        shape.bezierCurveTo(0.04, 0, 0, 0.35, 0, 0.35);
+        return shape;
+    }
     
-    // Card material with gradient
-    const cardMaterial = new THREE.MeshPhongMaterial({
-        color: 0xfff0f5,
-        side: THREE.DoubleSide
+    const heartGeometry = new THREE.ExtrudeGeometry(createHeartShape(), {
+        depth: 0.05,
+        bevelEnabled: true,
+        bevelThickness: 0.02,
+        bevelSize: 0.02,
+        bevelSegments: 2
     });
+    heartGeometry.center();
     
-    // Create card base
-    const cardGeometry = new THREE.BoxGeometry(cardWidth, cardHeight, cardDepth);
-    const card = new THREE.Mesh(cardGeometry, cardMaterial);
-    cardGroup.add(card);
+    // Create floating hearts
+    const colors = [0xff6b9d, 0xff8fb3, 0xff4777, 0xff7096];
+    const hearts = [];
     
-    // Add decorative border
-    const borderGeometry = new THREE.BoxGeometry(
-        cardWidth - 0.1, 
-        cardHeight - 0.1, 
-        cardDepth + 0.01
-    );
-    const borderMaterial = new THREE.MeshPhongMaterial({
-        color: 0xff6b9d,
-        transparent: true,
-        opacity: 0.3
-    });
-    const border = new THREE.Mesh(borderGeometry, borderMaterial);
-    cardGroup.add(border);
-    
-    // Position card group
-    cardGroup.position.set(0, 0, 0);
-    scene.add(cardGroup);
+    for (let i = 0; i < 20; i++) {
+        const material = new THREE.MeshPhongMaterial({
+            color: colors[i % colors.length],
+            transparent: true,
+            opacity: 0.6 + Math.random() * 0.3,
+            shininess: 80
+        });
+        
+        const heart = new THREE.Mesh(heartGeometry, material);
+        heart.position.set(
+            (Math.random() - 0.5) * 8,
+            (Math.random() - 0.5) * 6,
+            (Math.random() - 0.5) * 2
+        );
+        
+        const scale = 0.15 + Math.random() * 0.15;
+        heart.scale.set(scale, scale, scale);
+        
+        heart.userData = {
+            velocityY: 0.002 + Math.random() * 0.008,
+            rotationSpeed: (Math.random() - 0.5) * 0.03,
+            originalY: heart.position.y
+        };
+        
+        hearts.push(heart);
+        scene.add(heart);
+    }
     
     // Lighting
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.9);
     scene.add(ambientLight);
     
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
+    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.4);
     directionalLight.position.set(5, 5, 5);
     scene.add(directionalLight);
     
     const pointLight = new THREE.PointLight(0xff6b9d, 0.3, 100);
     pointLight.position.set(0, 0, 3);
     scene.add(pointLight);
-    
-    // Animation variables
-    let isCardOpen = false;
-    let cardAnimationProgress = 0;
-    
-    // Card opening animation
-    function animateCardOpening() {
-        if (cardAnimationProgress < 1) {
-            cardAnimationProgress += 0.02;
-            
-            // Rotate card to simulate opening
-            const angle = cardAnimationProgress * Math.PI * 0.8;
-            cardGroup.rotation.x = -angle * 0.3;
-            cardGroup.rotation.y = angle * 0.5;
-            
-            // Scale effect
-            const scale = 1 + cardAnimationProgress * 0.3;
-            cardGroup.scale.set(scale, scale, scale);
-            
-            requestAnimationFrame(animateCardOpening);
-        }
-    }
-    
-    // Start card opening animation on load
-    setTimeout(animateCardOpening, 500);
-    
-    // Particle effects around card
-    const particles = [];
-    const particleCount = 30;
-    const particleGeometry = new THREE.SphereGeometry(0.03, 8, 8);
-    const particleMaterial = new THREE.MeshPhongMaterial({
-        color: 0xff6b9d,
-        transparent: true,
-        opacity: 0.6
-    });
-    
-    for (let i = 0; i < particleCount; i++) {
-        const particle = new THREE.Mesh(particleGeometry, particleMaterial.clone());
-        particle.position.set(
-            (Math.random() - 0.5) * 5,
-            (Math.random() - 0.5) * 4,
-            (Math.random() - 0.5) * 2
-        );
-        particle.userData = {
-            originalY: particle.position.y,
-            speed: 0.01 + Math.random() * 0.02,
-            offset: Math.random() * Math.PI * 2
-        };
-        particles.push(particle);
-        scene.add(particle);
-    }
     
     // Animation loop
     let time = 0;
@@ -138,18 +107,19 @@
         requestAnimationFrame(animate);
         time += 0.01;
         
-        // Animate particles
-        particles.forEach(particle => {
-            particle.position.y = particle.userData.originalY + 
-                Math.sin(time * 2 + particle.userData.offset) * 0.3;
-            particle.rotation.x += 0.01;
-            particle.rotation.y += 0.01;
+        hearts.forEach(heart => {
+            heart.position.y += heart.userData.velocityY;
+            heart.rotation.y += heart.userData.rotationSpeed;
+            
+            // Reset position
+            if (heart.position.y > 4) {
+                heart.position.y = -4;
+            }
+            
+            // Floating effect
+            heart.position.y = heart.userData.originalY + 
+                Math.sin(time * 1.5 + heart.position.x) * 0.2;
         });
-        
-        // Subtle card floating animation
-        if (!isCardOpen) {
-            cardGroup.position.y = Math.sin(time) * 0.05;
-        }
         
         renderer.render(scene, camera);
     }
@@ -163,18 +133,194 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
     });
     
-    // Expose functions for page navigation
-    window.cardThreeJS = {
-        openCard: function() {
-            isCardOpen = true;
-            animateCardOpening();
-        },
-        closeCard: function() {
-            isCardOpen = false;
-            cardAnimationProgress = 0;
-            cardGroup.rotation.set(0, 0, 0);
-            cardGroup.scale.set(1, 1, 1);
-        }
-    };
-    
 })();
+
+// ===== Page Open/Close Functions with GSAP =====
+document.addEventListener('DOMContentLoaded', () => {
+    const card1Btn = document.getElementById('card1-btn');
+    const card2Btn = document.getElementById('card2-btn');
+    const page1 = document.querySelector('.page-1');
+    const page2 = document.querySelector('.page-2');
+    const closePage1 = document.getElementById('closePage1');
+    const closePage2 = document.getElementById('closePage2');
+    const buttonsRow = document.querySelector('.buttons-row');
+    
+    // Current open page
+    let openPage = null;
+    
+    // Open Page 1 with animation
+    if (card1Btn && page1) {
+        card1Btn.addEventListener('click', () => {
+            if (openPage === 'page1') return;
+            
+            closeOtherPage();
+            
+            openPage = 'page1';
+            
+            // Hide buttons row, show page
+            gsap.to(buttonsRow, {
+                duration: 0.3,
+                scale: 0,
+                opacity: 0,
+                ease: "back.in(1.7)"
+            });
+            
+            gsap.fromTo(page1, 
+                { 
+                    scale: 0.8, 
+                    opacity: 0,
+                    rotationX: 10,
+                    y: 30
+                },
+                {
+                    duration: 0.5,
+                    scale: 1,
+                    opacity: 1,
+                    rotationX: 0,
+                    y: 0,
+                    ease: "back.out(1.7)",
+                    delay: 0.2
+                }
+            );
+            
+            // Animate page content if page-1.js loaded
+            if (window.animatePage1Content) {
+                setTimeout(() => window.animatePage1Content(), 600);
+            }
+        });
+    }
+    
+    // Open Page 2 with animation
+    if (card2Btn && page2) {
+        card2Btn.addEventListener('click', () => {
+            if (openPage === 'page2') return;
+            
+            closeOtherPage();
+            
+            openPage = 'page2';
+            
+            // Hide buttons row, show page
+            gsap.to(buttonsRow, {
+                duration: 0.3,
+                scale: 0,
+                opacity: 0,
+                ease: "back.in(1.7)"
+            });
+            
+            gsap.fromTo(page2, 
+                { 
+                    scale: 0.8, 
+                    opacity: 0,
+                    rotationX: 10,
+                    y: 30
+                },
+                {
+                    duration: 0.5,
+                    scale: 1,
+                    opacity: 1,
+                    rotationX: 0,
+                    y: 0,
+                    ease: "back.out(1.7)",
+                    delay: 0.2
+                }
+            );
+            
+            // Animate page content if page-2.js loaded
+            if (window.animatePage2Content) {
+                setTimeout(() => window.animatePage2Content(), 600);
+            }
+        });
+    }
+    
+    // Close Page 1
+    if (closePage1) {
+        closePage1.addEventListener('click', closePage1Func);
+    }
+    
+    // Close Page 2
+    if (closePage2) {
+        closePage2.addEventListener('click', closePage2Func);
+    }
+    
+    function closePage1Func() {
+        if (openPage !== 'page1') return;
+        
+        gsap.to(page1, {
+            duration: 0.4,
+            scale: 0.9,
+            opacity: 0,
+            y: -20,
+            ease: "power2.in",
+            onComplete: () => {
+                showButtons();
+            }
+        });
+        openPage = null;
+    }
+    
+    function closePage2Func() {
+        if (openPage !== 'page2') return;
+        
+        gsap.to(page2, {
+            duration: 0.4,
+            scale: 0.9,
+            opacity: 0,
+            y: -20,
+            ease: "power2.in",
+            onComplete: () => {
+                showButtons();
+            }
+        });
+        openPage = null;
+    }
+    
+    function closeOtherPage() {
+        if (openPage === 'page1' && page1) {
+            gsap.to(page1, { duration: 0.2, opacity: 0 });
+        } else if (openPage === 'page2' && page2) {
+            gsap.to(page2, { duration: 0.2, opacity: 0 });
+        }
+    }
+    
+    function showButtons() {
+        gsap.to(buttonsRow, {
+            duration: 0.4,
+            scale: 1,
+            opacity: 1,
+            ease: "back.out(1.7)"
+        });
+    }
+    
+    // Add hover animations to buttons
+    if (buttonsRow) {
+        const buttons = buttonsRow.querySelectorAll('.card-button');
+        buttons.forEach(btn => {
+            btn.addEventListener('mouseenter', () => {
+                gsap.to(btn, { 
+                    duration: 0.3, 
+                    scale: 1.08,
+                    y: -3,
+                    ease: "power2.out"
+                });
+            });
+            
+            btn.addEventListener('mouseleave', () => {
+                gsap.to(btn, { 
+                    duration: 0.3, 
+                    scale: 1,
+                    y: 0,
+                    ease: "power2.out"
+                });
+            });
+            
+            // Touch animation
+            btn.addEventListener('touchstart', () => {
+                gsap.to(btn, { duration: 0.1, scale: 0.95 });
+            });
+            
+            btn.addEventListener('touchend', () => {
+                gsap.to(btn, { duration: 0.2, scale: 1 });
+            });
+        });
+    }
+});

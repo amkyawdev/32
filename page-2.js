@@ -18,13 +18,6 @@ const page2Content = {
 
 // DOM Elements
 const page2ContentEl = document.getElementById('page2-content');
-const page2Container = document.querySelector('.page-2');
-const prevBtn = document.getElementById('prevBtn');
-const nextBtn = document.getElementById('nextBtn');
-
-// Current page state
-let currentPage = 1;
-const totalPages = 2;
 
 // Populate page 2 content
 function populatePage2() {
@@ -46,14 +39,17 @@ function populatePage2() {
     `;
 }
 
-// GSAP Animation for page 2 - fade and scale up
-function animatePage2() {
+// GSAP Animation for page 2 content - fade and scale up
+function animatePage2Content() {
+    if (!page2ContentEl) return;
+    
     const elements = page2ContentEl.querySelectorAll('h1, p, .details, .rsvp-info');
     
     // Reset opacity and scale
     gsap.set(elements, {
         opacity: 0,
-        scale: 0.8
+        scale: 0.8,
+        y: 20
     });
     
     // Animate each element with stagger
@@ -61,72 +57,18 @@ function animatePage2() {
         duration: 0.6,
         opacity: 1,
         scale: 1,
-        ease: "power2.out",
-        stagger: 0.1,
-        delay: 0.2
+        y: 0,
+        ease: "back.out(1.3)",
+        stagger: 0.08,
+        delay: 0.1
     });
 }
 
-// Show page 2
-function showPage2() {
-    currentPage = 2;
-    
-    // Enable prev button
-    if (prevBtn) {
-        prevBtn.disabled = false;
-    }
-    
-    // Disable next button for last page
-    if (nextBtn) {
-        nextBtn.disabled = true;
-    }
-    
-    // Make page 2 visible
-    if (page2Container) {
-        page2Container.style.opacity = '1';
-        page2Container.style.pointerEvents = 'auto';
-    }
-    
-    // Run animation
-    animatePage2();
-}
-
-// Go back to page 1
-function goBackToPage1() {
-    if (currentPage !== 2) return;
-    
-    // Animate out page 2
-    const page2Elements = page2ContentEl.querySelectorAll('h1, p, .details, .rsvp-info');
-    gsap.to(page2Elements, {
-        duration: 0.4,
-        opacity: 0,
-        scale: 0.8,
-        ease: "power2.in",
-        onComplete: () => {
-            // Hide page 2
-            if (page2Container) {
-                page2Container.style.opacity = '0';
-                page2Container.style.pointerEvents = 'none';
-            }
-            
-            // Show page 1
-            if (window.goToPage1) {
-                window.goToPage1();
-            }
-        }
-    });
-}
-
-// Initialize on DOM ready
+// Initialize
 document.addEventListener('DOMContentLoaded', () => {
     populatePage2();
 });
 
-// Button click handlers
-if (prevBtn) {
-    prevBtn.addEventListener('click', goBackToPage1);
-}
-
 // Export for global use
 window.page2Content = page2Content;
-window.showPage2 = showPage2;
+window.animatePage2Content = animatePage2Content;

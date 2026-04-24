@@ -17,12 +17,6 @@ const page1Content = {
 
 // DOM Elements
 const page1ContentEl = document.getElementById('page1-content');
-const prevBtn = document.getElementById('prevBtn');
-const nextBtn = document.getElementById('nextBtn');
-
-// Current page state
-let currentPage = 1;
-const totalPages = 2;
 
 // Populate page 1 content
 function populatePage1() {
@@ -39,81 +33,35 @@ function populatePage1() {
     `;
 }
 
-// GSAP Animation for page 1 - slide in from left with bounce
-function animatePage1() {
+// GSAP Animation for page 1 content - slide in from left with bounce
+function animatePage1Content() {
+    if (!page1ContentEl) return;
+    
     const elements = page1ContentEl.querySelectorAll('h1, h2, p');
     
     // Reset opacity and position
     gsap.set(elements, {
         opacity: 0,
-        x: -100
+        x: -80
     });
     
-    // Animate each element
+    // Animate each element with bounce
     elements.forEach((el, index) => {
         gsap.to(el, {
-            duration: 0.8,
+            duration: 0.7,
             opacity: 1,
             x: 0,
-            ease: "back.out(1.7)",
-            delay: index * 0.15
+            ease: "back.out(1.5)",
+            delay: index * 0.12
         });
     });
 }
 
-// Show page 1
-function showPage1() {
-    currentPage = 1;
-    
-    // Disable prev button for first page
-    if (prevBtn) {
-        prevBtn.disabled = true;
-    }
-    
-    // Enable next button
-    if (nextBtn) {
-        nextBtn.disabled = false;
-    }
-    
-    // Run animation
-    animatePage1();
-}
-
-// Initialize on DOM ready
+// Initialize
 document.addEventListener('DOMContentLoaded', () => {
     populatePage1();
-    
-    // Add slight delay for animation
-    setTimeout(() => {
-        showPage1();
-    }, 800);
 });
-
-// Navigation handler for page 1 to page 2
-function goToPage2() {
-    if (currentPage !== 1) return;
-    
-    // Animate out page 1
-    const page1Elements = page1ContentEl.querySelectorAll('h1, h2, p');
-    gsap.to(page1Elements, {
-        duration: 0.4,
-        opacity: 0,
-        x: -50,
-        ease: "power2.in",
-        onComplete: () => {
-            // Trigger page 2
-            if (window.showPage2) {
-                window.showPage2();
-            }
-        }
-    });
-}
-
-// Button click handlers
-if (nextBtn) {
-    nextBtn.addEventListener('click', goToPage2);
-}
 
 // Export for global use
 window.page1Content = page1Content;
-window.goToPage1 = showPage1;
+window.animatePage1Content = animatePage1Content;

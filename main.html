@@ -16,25 +16,34 @@
 
     <!-- Card Container -->
     <div class="card-container">
-        <!-- Page 1: Invitation Details -->
+        <!-- Page 1 Content (Hidden) -->
         <div class="glass-page page-1">
+            <button class="close-btn" id="closePage1">×</button>
             <div class="page-content" id="page1-content">
                 <!-- Content will be populated by page-1.js -->
             </div>
         </div>
 
-        <!-- Page 2: Additional Info -->
+        <!-- Page 2 Content (Hidden) -->
         <div class="glass-page page-2">
+            <button class="close-btn" id="closePage2">×</button>
             <div class="page-content" id="page2-content">
                 <!-- Content will be populated by page-2.js -->
             </div>
         </div>
-    </div>
-
-    <!-- Navigation Buttons -->
-    <div class="navigation">
-        <button class="nav-btn prev-btn" id="prevBtn" disabled>←</button>
-        <button class="nav-btn next-btn" id="nextBtn">→</button>
+        
+        <!-- Card Buttons (Always visible) -->
+        <div class="buttons-row">
+            <div class="card-button" id="card1-btn">
+                <span class="card-icon">💌</span>
+                <span class="card-label">Invitation</span>
+            </div>
+            
+            <div class="card-button" id="card2-btn">
+                <span class="card-icon">💐</span>
+                <span class="card-label">Details</span>
+            </div>
+        </div>
     </div>
 
     <!-- Three.js Card Opening Script -->

@@ -119,6 +119,64 @@ body {
     height: 60vh;
     max-height: 500px;
     z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+/* Card Buttons */
+.card-button {
+    width: 100%;
+    max-width: 280px;
+    padding: 25px 30px;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 
+        0 8px 32px rgba(31, 38, 135, 0.15),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+}
+
+.card-button:hover {
+    background: rgba(255, 255, 255, 0.4);
+    transform: translateY(-3px);
+    box-shadow: 
+        0 12px 40px rgba(255, 107, 157, 0.25),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+
+/* Buttons Row */
+.buttons-row {
+    display: flex;
+    gap: 15px;
+    width: 100%;
+    justify-content: center;
+}
+
+.buttons-row .card-button {
+    flex: 1;
+    max-width: 160px;
+}
+
+.card-icon {
+    font-size: 2rem;
+}
+
+.card-label {
+    font-size: 1.3rem;
+    color: #d6336c;
+    font-weight: 600;
+    letter-spacing: 1px;
 }
 
 /* Glassmorphism Page Styles */
@@ -128,14 +186,14 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.2);
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
     border-radius: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.35);
     box-shadow: 
-        0 8px 32px rgba(31, 38, 135, 0.15),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+        0 8px 32px rgba(31, 38, 135, 0.2),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.25);
     padding: 30px;
     display: flex;
     flex-direction: column;
@@ -143,6 +201,41 @@ body {
     align-items: center;
     text-align: center;
     overflow-y: auto;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: center center;
+}
+
+/* Glassmorphism Page - Open State */
+.glass-page.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Close Button */
+.close-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.4);
+    color: #d6336c;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.close-btn:hover {
+    background: rgba(255, 107, 157, 0.8);
+    color: white;
+    transform: rotate(90deg);
 }
 
 /* Page Content */
@@ -253,6 +346,18 @@ body {
         height: 55vh;
     }
 
+    .card-button {
+        padding: 20px 25px;
+    }
+
+    .card-icon {
+        font-size: 1.5rem;
+    }
+
+    .card-label {
+        font-size: 1.1rem;
+    }
+
     .glass-page {
         padding: 20px;
     }
@@ -269,10 +374,10 @@ body {
         font-size: 0.9rem;
     }
 
-    .nav-btn {
-        width: 44px;
-        height: 44px;
-        font-size: 1rem;
+    .close-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 1.2rem;
     }
 }
 
